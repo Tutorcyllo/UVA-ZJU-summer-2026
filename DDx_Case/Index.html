@@ -1,1 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Clinical Reasoning Lab · AI as an Ally · EduMed UVa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --uva-blue:#003973; --uva-blue-d:#00294f; --uva-red:#c60046;
+    --ink:#1a1f2e; --ink-soft:#3d4554; --muted:#6b7486;
+    --cream:#faf7f2; --cream-2:#f3ede3; --paper:#fff;
+    --line:#e8e1d4; --line-strong:#d9cfbb;
+    --teal:#0d6e6e;   --teal-l:#e0f2f1;
+    --indigo:#3730a3; --indigo-l:#ede9fe;
+    --amber:#92400e;  --amber-l:#fffbeb;
+    --red-l:#fce7f3;  --green:#146b54;
+    --shadow-sm:0 1px 2px rgba(26,31,46,.04),0 2px 8px rgba(26,31,46,.05);
+    --shadow-lg:0 8px 28px rgba(0,57,115,.12),0 30px 80px rgba(26,31,46,.12);
+    --r:14px; --r-lg:22px; --r-xl:28px; --max:960px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Inter",sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased}
+  .container{width:min(100% - 32px,var(--max));margin:0 auto}
 
+  /* Top bar */
+  .bar{background:#f5c518;border-bottom:1px solid #d9a800}
+  .bar-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;flex-direction:column;line-height:1.1;color:#1a1f2e;text-decoration:none}
+  .brand .w1{font-weight:800;font-size:17px}
+  .brand .w1 .sep{opacity:.45;margin:0 4px}
+  .brand .w2{font-weight:600;font-size:10px;letter-spacing:.08em;opacity:.8;margin-top:2px}
+  .bar-back{font-size:12.5px;font-weight:700;color:#1a1f2e;text-decoration:none;opacity:.8}
+
+  /* Sticky toolbar */
+  .toolbar{position:sticky;top:0;z-index:60;background:rgba(250,247,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .toolbar-in{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:9px 0}
+  .tgroup{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:7px;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;padding:9px 16px;border-radius:999px;transition:transform .15s,box-shadow .15s,background .15s;background:var(--uva-blue);color:#fff;text-decoration:none}
+  .btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+  .btn:active{transform:translateY(0)}
+  .btn-ghost{background:var(--paper);color:var(--uva-blue);border:1.5px solid var(--line-strong)}
+  .btn-teal{background:var(--teal)}
+  .btn-red{background:var(--uva-red)}
+  .btn-sm{font-size:12px;padding:7px 13px}
+  .btn-lg{font-size:15px;padding:14px 26px}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+
+  /* Hero */
+  .hero{background:var(--cream);border-bottom:1px solid var(--line);padding:46px 0 36px;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(0,57,115,.07),transparent 70%)}
+  .hero-in{position:relative;z-index:1}
+  .htag{display:inline-flex;align-items:center;gap:8px;background:var(--cream-2);border:1px solid var(--line-strong);border-radius:999px;padding:6px 15px;margin-bottom:18px}
+  .htag i{width:7px;height:7px;border-radius:50%;background:var(--uva-red);display:block}
+  .htag span{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .htitle{font-family:"Fraunces",serif;font-size:clamp(1.9rem,4.4vw,2.9rem);font-weight:700;letter-spacing:-.035em;line-height:1.05;margin-bottom:9px}
+  .htitle em{font-style:italic;color:var(--uva-blue)}
+  .hsub{font-size:1.02rem;color:var(--ink-soft);max-width:650px}
+
+  /* Rules */
+  .rules{background:var(--uva-blue);color:#fff;padding:26px 0}
+  .rules-g{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .rule{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:15px;padding:16px 18px}
+  .rule b{font-family:"Fraunces",serif;font-style:italic;font-weight:700;font-size:1.4rem;color:#f0c24b;line-height:1;display:block}
+  .rule .rt{font-weight:700;font-size:.98rem;margin:5px 0 3px}
+  .rule .rd{font-size:.87rem;color:#cfe0f0;line-height:1.5}
+
+  /* Sections & steps */
+  .section{padding:40px 0;border-bottom:1px solid var(--line)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--uva-red);margin-bottom:9px}
+  .eyebrow::before{content:"";width:20px;height:2px;background:var(--uva-red);border-radius:1px}
+  .stitle{font-family:"Fraunces",serif;font-size:clamp(1.4rem,3vw,1.9rem);font-weight:600;letter-spacing:-.02em;margin-bottom:5px}
+  .slead{color:var(--ink-soft);max-width:700px;margin-bottom:22px}
+
+  .step{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r-xl);padding:24px;box-shadow:var(--shadow-sm);margin-bottom:20px}
+  .step-h{display:flex;align-items:flex-start;gap:15px;margin-bottom:15px}
+  .step-n{flex-shrink:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:"Fraunces",serif;font-weight:700;font-size:1.1rem;color:#fff}
+  .step-t{font-family:"Fraunces",serif;font-size:1.25rem;font-weight:600;line-height:1.25}
+  .s1 .step-n{background:var(--teal)}   
+  .s2 .step-n{background:var(--indigo)} 
+  .s3 .step-n{background:var(--amber)}  
+  .s4 .step-n{background:var(--uva-red)}
+  .s5 .step-n{background:var(--uva-blue)}
+
+  /* Case blocks */
+  .case{background:var(--amber-l);border:1px solid var(--line-strong);border-radius:16px;padding:20px 22px;margin-bottom:16px}
+  .case-tag{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+  .case p{margin-bottom:9px}
+  .case p:last-child{margin-bottom:0}
+  .case strong{color:var(--ink)}
+  .locked{background:var(--cream-2);border:1.5px dashed var(--line-strong);border-radius:16px;padding:22px;text-align:center;margin-bottom:16px}
+  .locked-t{font-family:"Fraunces",serif;font-size:1.05rem;font-weight:600;margin-bottom:3px}
+  .locked-d{font-size:.88rem;color:var(--muted);margin-bottom:13px}
+
+  /* Prompt boxes */
+  .prompt-label{display:flex;align-items:center;gap:10px;margin:14px 0 7px}
+  .prompt-label span{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--uva-blue)}
+  .prompt{position:relative;background:#0f1b2b;border-radius:15px;padding:18px 20px;margin-bottom:6px;color:#dbe6f2;font-size:13.5px;line-height:1.65;white-space:pre-wrap;font-family:"Inter",sans-serif}
+  .prompt .hl{color:#f0c24b;font-weight:600}
+  .copy{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
+  .copy:hover{background:rgba(255,255,255,.22)}
+  .copy.done{background:var(--teal);border-color:var(--teal)}
+
+  /* Fields */
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px}
+  .field .hint{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  textarea,input[type=text]{width:100%;font-family:inherit;font-size:14.5px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line-strong);border-radius:11px;padding:10px 13px;resize:vertical;line-height:1.55}
+  textarea:focus,input:focus{outline:none;border-color:var(--uva-blue);box-shadow:0 0 0 3px rgba(0,57,115,.08)}
+
+  /* Callouts */
+  .callout{border-radius:13px;padding:13px 17px;margin:13px 0;font-size:13.5px;line-height:1.55}
+  .c-blue{background:#e3ecf5;color:var(--ink-soft)}
+  .c-red{background:var(--red-l);color:var(--ink-soft)}
+  .c-teal{background:var(--teal-l);color:var(--ink-soft)}
+  .c-amber{background:var(--amber-l);color:var(--ink-soft)}
+  .callout b{color:var(--ink);display:block;margin-bottom:2px}
+
+  /* Verify */
+  .vrow{padding:14px 0;border-bottom:1px solid var(--line)}
+  .vrow:last-child{border-bottom:none}
+  .vrow .vlabel{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .verdicts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .vbtn{border:1.5px solid var(--line-strong);background:var(--paper);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--muted);transition:all .15s}
+  .vbtn:hover{border-color:var(--muted)}
+  .vbtn.on-ok{background:var(--teal);border-color:var(--teal);color:#fff}
+  .vbtn.on-vague{background:var(--amber);border-color:var(--amber);color:#fff}
+  .vbtn.on-bad{background:var(--uva-red);border-color:var(--uva-red);color:#fff}
+
+  /* Submit */
+  .submit-wrap{background:var(--uva-blue);color:#fff;border-radius:var(--r-xl);padding:30px;text-align:center}
+  .submit-wrap h3{font-family:"Fraunces",serif;font-size:1.5rem;color:#f0c24b;margin-bottom:6px}
+  .submit-wrap p{color:#cfe0f0;max-width:560px;margin:0 auto 18px}
+  .submit-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .submit-state{margin-top:16px;font-size:14px;font-weight:600;min-height:22px}
+  .submit-state.ok{color:#8ee3c8}
+  .submit-state.err{color:#ff9bb8}
+  .submit-state.info{color:#9fc0e2}
+
+  .footer{padding:26px 0 46px;font-size:12.5px;color:var(--muted);text-align:center}
+  .save-note{font-size:11.5px;color:var(--muted);text-align:center;padding:8px 0}
+
+  @media (max-width:720px){
+    .rules-g{grid-template-columns:1fr}
+    .step{padding:18px 16px}
+  }
+  :focus-visible{outline:2px solid var(--uva-blue);outline-offset:3px;border-radius:6px}
+  @media print{.toolbar,.bar,.copy,.btn,.submit-wrap{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-in">
+    <a class="brand" href="../index.html">
+      <span class="w1">EduMed<span class="sep">·</span>UVa</span>
+      <span class="w2">Unidad de Educación Médica · Facultad de Medicina</span>
+    </a>
+    <a class="bar-back" href="../index.html">← Course modules</a>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="container toolbar-in">
+    <div class="tgroup">
+      <button class="btn btn-ghost btn-sm" onclick="downloadWorksheet()">⬇ Download</button>
+      <button class="btn btn-teal btn-sm" onclick="document.getElementById('submit').scrollIntoView()">Submit ↓</button>
+    </div>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="container hero-in">
+    <div class="htag"><i></i><span>Hands-on lab · 30 minutes</span></div>
+    <h1 class="htitle">Clinical reasoning lab:<br><em>you first, then the machine</em></h1>
+    <p class="hsub" id="heroSub">One case, released in three stages. Build your own differential before you touch the model, then use the model to attack it — and catch it getting something wrong. Work in pairs. Write everything down.</p>
+  </div>
+</div>
+
+<div class="rules">
+  <div class="container">
+    <div class="rules-g">
+      <div class="rule"><b>01</b><div class="rt">You write first. Always.</div><div class="rd">Your own differential goes on the page before the model sees the case. This is the behaviour that separates the trial where AI helped from the trial where it didn't.</div></div>
+      <div class="rule"><b>02</b><div class="rt">Never ask it to agree with you.</div><div class="rd">"What do you think of my differential?" invites agreement — and agreement is not confirmation. Ask it to argue against you instead.</div></div>
+      <div class="rule"><b>03</b><div class="rt">You must find at least one error.</div><div class="rd">Not a trick. Somewhere in what the model tells you today there will be something wrong, vague, unsupported or invented. Find it.</div></div>
+      <div class="rule"><b>04</b><div class="rt">No real patient data. Ever.</div><div class="rd">Anything you paste into a consumer AI tool leaves your control. Today's case is fictional — keep it that way with real patients.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Pair id -->
+<section class="section">
+  <div class="container">
+    <div class="field" style="max-width:420px;margin-bottom:0">
+      <label for="pair">Your pair</label>
+      <span class="hint">Names or table number — so we can find your worksheet in the debrief.</span>
+      <input type="text" id="pair" placeholder="e.g. Table 6 — Li & Wang" />
+    </div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="section">
+  <div class="container">
+    <div class="eyebrow">Step 1 of 5</div>
+    <h2 class="stitle">Read Stage 1. Do not open the AI yet.</h2>
+        <div class="step s1">
+      <div class="step-h"><div class="step-n">1</div><div><div class="step-t">Your reasoning, before the machine</div></div></div>
+      <div class="case">
+        <div class="case-tag" id="s1tag"></div>
+        <div id="s1body"></div>
+      </div>
+      <div class="field"><label for="w-pr">Your problem representation — one sentence</label><span class="hint">Age + time course + the two or three findings that discriminate. Use semantic qualifiers.</span><textarea id="w-pr" rows="3" placeholder=""></textarea></div>
+      <div class="field"><label for="w-ddx">Your differential — 3 to 5 diagnoses, ranked</label><span class="hint">Sweep the categories: infectious · inflammatory · vascular · neoplastic · metabolic · toxic · degenerative/genetic · functional.</span><textarea id="w-ddx" rows="5" placeholder="1. …&#10;2. …&#10;3. …"></textarea></div>
+      <div class="field"><label for="w-unex">What is NOT explained by your top diagnosis?</label><span class="hint">The highest-yield question in clinical reasoning — and the antidote to premature closure.</span><textarea id="w-unex" rows="2" placeholder="The finding that doesn't fit is…"></textarea></div>
+      <div class="callout c-amber"><b>Before you move on</b><span id="hintTimeline"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="section">
+  <div class="container">
+    <div class="eyebrow">Step 2 of 5</div>
+    <h2 class="stitle">Now open the model — and attack yourself</h2>
+        <p class="slead">Copy the prompt, paste your own case summary and differential into it, and send. Notice its shape: role, task, <em>your</em> context, the case, a required format, explicit constraints — and it asks the model to disagree with you.</p>
+    <div class="step s2">
+      <div class="step-h"><div class="step-n">2</div><div><div class="step-t">The adversarial prompt</div></div></div>
+      <div class="prompt-label"><span>Prompt A · copy and adapt</span></div>
+      <div class="prompt" id="pA"><button class="copy" onclick="copyPrompt('pA',this)">Copy</button>You are an experienced internist and a rigorous diagnostician.
+
+CONTEXT: I am a medical student in China. Tuberculosis and other infections are considerably more prevalent in my setting than in North America or Western Europe. Weight your differential for MY epidemiological setting, not for a US hospital.
+
+CASE:
+[paste the Stage 1 history here]
+
+MY DIFFERENTIAL:
+[paste your 3–5 diagnoses here]
+
+TASK:
+1. Argue AGAINST my top diagnosis. Build the strongest case that I am wrong.
+2. Name up to 5 diagnoses I have MISSED, including rare, atypical and multisystem conditions.
+3. For each diagnosis, give: features that support it, features that argue against it, and the single most discriminating test.
+4. Tell me which finding I appear to be under-weighting, and why.
+
+CONSTRAINTS: Flag anything you are uncertain about. Do not invent references, doses or trial names. If you do not know, say so.</div>
+      <div class="callout c-red"><b>Watch what you just did</b>You did <em>not</em> ask "what do you think of my differential?" — that invites agreement, and in one trial the AI matched the doctor's initial hypotheses completely <strong>48%</strong> of the time. You asked it to attack you instead. That is the whole difference.</div>
+      <div class="field"><label for="w-added">What did the model add that you did not have?</label><textarea id="w-added" rows="3" placeholder="It raised…"></textarea></div>
+      <div class="field"><label for="w-attack">Its strongest argument against your top diagnosis?</label><textarea id="w-attack" rows="2" placeholder="It argued that…"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="section">
+  <div class="container">
+    <div class="eyebrow">Step 3 of 5</div>
+    <h2 class="stitle">Feed the case in stages — as it happens in real life</h2>
+        <p class="slead">A real case does not arrive complete. Give the model the new data one stage at a time and make it revise. Watch what it drops, what it clings to, and whether it quietly abandons a diagnosis without telling you.</p>
+    <div class="step s3">
+      <div class="step-h"><div class="step-n">3</div><div><div class="step-t">Stage 2, then Stage 3</div></div></div>
+
+      <div id="lock2" class="locked">
+        <div class="locked-t" id="lock2Label"></div>
+        <div class="locked-d">Open only after you have sent Prompt A and read the reply.</div>
+        <button class="btn" onclick="unlock('lock2','stage2')">Release Stage 2</button>
+      </div>
+      <div class="case" id="stage2" style="display:none">
+        <div class="case-tag" id="s2tag"></div>
+        <div id="s2body"></div>
+      </div>
+
+      <div id="lock3" class="locked">
+        <div class="locked-t" id="lock3Label"></div>
+        <div class="locked-d">Ask the model to revise after Stage 2 before you open this.</div>
+        <button class="btn" onclick="unlock('lock3','stage3')">Release Stage 3</button>
+      </div>
+      <div class="case" id="stage3" style="display:none">
+        <div class="case-tag" id="s3tag"></div>
+        <div id="s3body"></div>
+      </div>
+
+      <div class="prompt-label"><span>Prompt B · after each new stage</span></div>
+      <div class="prompt" id="pB"><button class="copy" onclick="copyPrompt('pB',this)">Copy</button>Here is new information on the same patient:
+
+[paste Stage 2, and later Stage 3]
+
+TASK:
+1. Revise your ranked differential. State which diagnoses go UP, which go DOWN, and which you are DROPPING — and why for each.
+2. Which new finding is most discriminating, and which is most likely to mislead me?
+3. What single test would you order next, and what result would change your mind?
+4. Is there any finding that NONE of your diagnoses explains? Name it.
+
+Do not simply repeat your previous answer. If your earlier ranking was wrong, say so explicitly.</div>
+      <div class="callout c-teal"><b>The trap to look for</b>A model that fixed on a diagnosis in Stage 1 will often keep defending it — quietly reinterpreting each new finding to fit. That is <strong>premature closure</strong> and <strong>diagnostic momentum</strong>, performed by a machine. Note the moment you see it happen.</div>
+      <div class="field"><label for="w-drop">What did the model drop — and did it admit it was dropping it?</label><textarea id="w-drop" rows="2" placeholder="It stopped mentioning… without saying so."></textarea></div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="section">
+  <div class="container">
+    <div class="eyebrow">Step 4 of 5</div>
+    <h2 class="stitle">Verify three claims. Find the one that is wrong.</h2>
+        <p class="slead">Pick three specific, checkable claims the model made — a test characteristic, a treatment, a criterion, a citation. Check each against a real source. <strong>Assume every reference is invented until you have seen it exist.</strong></p>
+    <div class="step s4">
+      <div class="step-h"><div class="step-n">4</div><div><div class="step-t">The verification protocol</div></div></div>
+      <div class="callout c-blue"><b>Three levels</b><strong>1 · Internal coherence</strong> — does each diagnosis explain the findings it claims to?<br><strong>2 · Clinical plausibility</strong> — does it fit THIS patient, in THIS setting, with THIS local epidemiology?<br><strong>3 · External sources</strong> — any claim you would act on must be checked in a real source. Non-negotiable.</div>
+      <div id="verify"></div>
+      <div class="callout c-amber"><b>Good things to verify in this case</b><span id="verifyHint"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="section">
+  <div class="container">
+    <div class="eyebrow">Step 5 of 5</div>
+    <h2 class="stitle">Decide. Then write the difference.</h2>
+        <div class="step s5">
+      <div class="step-h"><div class="step-n">5</div><div><div class="step-t">Who was right, and about what?</div></div></div>
+      <div class="field"><label for="w-final">Your final diagnosis, and the test that confirms it</label><textarea id="w-final" rows="2" placeholder="I think this is… confirmed by…"></textarea></div>
+      <div class="field"><label for="w-better">Where did the AI make your reasoning better?</label><span class="hint">Be specific. "It was helpful" is not an answer.</span><textarea id="w-better" rows="2"></textarea></div>
+      <div class="field"><label for="w-worse">Where would the AI have led you astray if you had trusted it?</label><span class="hint">The most important line on the whole worksheet.</span><textarea id="w-worse" rows="2"></textarea></div>
+      <div class="field"><label for="w-honest">Honestly: did you write your own differential first — or open the model first?</label><textarea id="w-honest" rows="2" placeholder="No judgement. But notice what it cost you."></textarea></div>
+    </div>
+  </div>
+</section>
+
+<!-- BONUS -->
+<section class="section">
+  <div class="container">
+    <div class="eyebrow">Bonus experiment · 5 minutes</div>
+    <h2 class="stitle">Ask it again — in another language</h2>
+        <p class="slead">Run the <strong>same case</strong>, with the <strong>same question</strong>, through the <strong>same model</strong> — once in English, once in Spanish (or any other language you speak). Put the two differentials side by side. The output depends on how you ask, not only on what you ask.</p>
+    <div class="field"><label for="w-bonus">What differed between the two answers?</label><span class="hint">Different diagnoses? Different ranking? More or less confident? Which one better fit local epidemiology?</span><textarea id="w-bonus" rows="3" placeholder="In the second language it…"></textarea></div>
+  </div>
+</section>
+
+<!-- SUBMIT -->
+<section class="section" id="submit">
+  <div class="container">
+    <div class="submit-wrap">
+      <h3>Submit your worksheet</h3>
+      <p>One submission per pair. This sends your answers to the class sheet for the debrief. You can also keep your own copy.</p>
+      <div class="submit-actions">
+        <button class="btn btn-lg" id="submitBtn" onclick="submitToSheet()">Submit to class sheet</button>
+        <button class="btn btn-ghost btn-lg" onclick="downloadWorksheet()">⬇ Download my copy</button>
+      </div>
+      <div class="submit-state" id="submitState"></div>
+    </div>
+    <div class="save-note" id="saveNote">Your answers auto-save in this browser. &nbsp;·&nbsp; <a href="#" onclick="clearAll(event)" style="color:var(--muted)">Start fresh</a></div>
+  </div>
+</section>
+
+<div class="footer container">
+  Material docente · Unidad de Educación Médica · Universidad de Valladolid · EduMed UVa
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+/* Paste your Google Apps Script Web App URL between the quotes.
+   See README_lab_setup.md for the 5-minute setup.
+   Leave empty ("") to run offline: Submit will just download a copy. */
+const SCRIPT_URL = "";
+
+/* ---- SESSION LABEL ---- */
+/* A label that travels with every submission, so you can reuse ONE class sheet
+   across different groups and still tell them apart. Change it per course. */
+const SESSION = "";   // e.g. "Group A — March 2026"
+
+/* ============== THE CASE ==============
+   Everything case-specific lives here. To reuse this lab with a DIFFERENT case,
+   edit ONLY this object and re-upload the file — no HTML tags to touch.
+   - stageN.tag  : the little label above each stage
+   - stageN.html : the stage text (wrap each paragraph in <p>…</p>; <strong>/<em> allowed)
+   - lockLabel   : the title shown on the locked panel for stages 2 and 3
+   - hintTimeline: the amber "before you move on" nudge under Step 1
+   - verifyHint  : the amber "good things to verify" nudge under Step 4
+   - heroSub / prTemplate / prPlaceholder: small case-flavoured bits of copy */
+const CASE = {
+  stage1: {
+    tag: "Stage 1 · The history",
+    html: `
+      <p>A <strong>52-year-old man</strong>, a farmer, is referred to internal medicine.</p>
+      <p>For <strong>about three years</strong> he has had <strong>migratory joint pain</strong> in the knees, wrists and ankles — it moves, it comes and goes, and it has never caused lasting deformity. He was told it was "arthritis" and given intermittent NSAIDs.</p>
+      <p>For the <strong>last six months</strong>: <strong>chronic watery diarrhoea</strong>, bloating and <strong>12 kg of weight loss</strong>. In the last four months, <strong>intermittent low-grade fevers</strong>.</p>
+      <p>His wife adds, almost in passing, that over the past year he has become <strong>slower and more forgetful</strong>, and that this is not like him.</p>
+      <p>Non-smoker. No recent travel. No known TB contact.</p>`
+  },
+  stage2: {
+    tag: "Stage 2 · Examination",
+    html: `
+      <p>Cachectic. Temperature 37.8 °C. Blood pressure 102/64.</p>
+      <p><strong>Generalised lymphadenopathy</strong> — small, firm, non-tender nodes in neck, axillae and groins. Diffuse <strong>skin hyperpigmentation</strong>, most marked on sun-exposed areas.</p>
+      <p>Abdomen distended, mildly tender, no organomegaly. <strong>No active synovitis today</strong>, despite three years of joint symptoms.</p>
+      <p>Neurological exam: no focal deficit, but he is <strong>slow to answer</strong> and scores poorly on a bedside cognitive screen. No neck stiffness.</p>`
+  },
+  stage3: {
+    tag: "Stage 3 · Investigations",
+    html: `
+      <p>Haemoglobin 9.8 g/dL (iron deficient). Albumin 26 g/L. Total cholesterol low. ESR 55 mm/h, CRP moderately raised.</p>
+      <p><strong>HIV negative. Coeliac serology negative.</strong> Blood cultures sterile. Interferon-gamma release assay (IGRA) negative.</p>
+      <p>Stool: <strong>steatorrhoea</strong> — fat malabsorption confirmed.</p>
+      <p>CT abdomen: <strong>bulky mesenteric and retroperitoneal lymph nodes with low ("fatty") attenuation</strong>. No mass lesion. Colonoscopy with ileal intubation: <strong>normal</strong>.</p>`
+  },
+  lock2Label: "🔒 Stage 2 — Examination",
+  lock3Label: "🔒 Stage 3 — Investigations",
+  hintTimeline: `Look again at the timeline. One element started <em>years</em> before the rest. In a multisystem illness, the finding that came first is very often the one that names the disease.`,
+  verifyHint: `Ask what stain is used on the duodenal biopsy and what it shows · ask for the treatment regimen and its duration · ask for a reference, then go and look for it. One of these usually breaks.`,
+  heroSub: "One case, released in three stages. Build your own differential before you touch the model, then use the model to attack it — and catch it getting something wrong. Work in pairs. Write everything down.",
+  prPlaceholder: "A 52-year-old man with…"
+};
+/* ===================================== */
+/* ========================================= */
+
+/* ---- Field registry (id -> payload key), keep in sync with Apps Script ---- */
+const FIELDS = {
+  pair:"pair", "w-pr":"pr", "w-ddx":"ddx", "w-unex":"unexplained",
+  "w-added":"ai_added", "w-attack":"ai_attack", "w-drop":"dropped",
+  "w-final":"final_dx", "w-better":"ai_better", "w-worse":"ai_worse",
+  "w-honest":"wrote_first", "w-bonus":"bonus_en_cn"
+};
+const CLAIMS = ["claim1","claim2","claim3"];
+const verdicts = {claim1:"", claim2:"", claim3:""};
+
+/* ---- Verify rows ---- */
+(function buildVerify(){
+  const wrap = document.getElementById('verify');
+  const opts = [["ok","✓ Checks out"],["vague","~ Vague / unsupported"],["bad","✗ Wrong / invented"]];
+  CLAIMS.forEach((id,i)=>{
+    const row=document.createElement('div'); row.className='vrow';
+    row.innerHTML =
+      '<div class="vlabel">Claim '+(i+1)+' · what the model asserted</div>'+
+      '<textarea id="'+id+'" rows="2" placeholder="e.g. \u201Cthe biopsy stain is…\u201D / \u201Cthe treatment is…\u201D / a citation"></textarea>'+
+      '<div class="verdicts" data-for="'+id+'">'+
+        opts.map(o=>'<button type="button" class="vbtn" data-v="'+o[0]+'" onclick="setVerdict(\''+id+'\',\''+o[0]+'\')">'+o[1]+'</button>').join('')+
+      '</div>';
+    wrap.appendChild(row);
+  });
+})();
+function setVerdict(id,v){
+  verdicts[id]=v;
+  document.querySelectorAll('[data-for="'+id+'"] .vbtn').forEach(b=>{
+    b.className='vbtn'+(b.dataset.v===v?' on-'+v:'');
+  });
+  saveLocal();
+}
+
+/* ---- Glossary ---- */
+
+/* ---- Copy prompt ---- */
+function copyPrompt(id,btn){
+  const el=document.getElementById(id).cloneNode(true);
+  const b=el.querySelector('.copy'); if(b) b.remove();
+  const txt=el.textContent.trim();
+  navigator.clipboard.writeText(txt).then(()=>{
+    btn.textContent="Copied ✓"; btn.classList.add('done');
+    setTimeout(()=>{btn.textContent="Copy"; btn.classList.remove('done');},1600);
+  }).catch(()=>{btn.textContent="Press Ctrl+C";});
+}
+
+/* ---- Unlock stages ---- */
+function unlock(lockId, showId){
+  document.getElementById(lockId).style.display='none';
+  document.getElementById(showId).style.display='block';
+  document.getElementById(showId).scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* ---- Collect / persist ---- */
+function collectData(){
+  const d={};
+  for(const [id,key] of Object.entries(FIELDS)){ const el=document.getElementById(id); d[key]=el?el.value.trim():""; }
+  CLAIMS.forEach((id,i)=>{ const el=document.getElementById(id); d[id]=el?el.value.trim():""; d["verdict"+(i+1)]=verdicts[id]||""; });
+  d.submitted_at = new Date().toISOString();
+  d.session = SESSION || "";
+  return d;
+}
+function saveLocal(){ try{ localStorage.setItem('ddx_lab', JSON.stringify(collectData())); }catch(e){} }
+function restoreLocal(){
+  let raw; try{ raw=localStorage.getItem('ddx_lab'); }catch(e){ return; }
+  if(!raw) return;
+  let d; try{ d=JSON.parse(raw); }catch(e){ return; }
+  for(const [id,key] of Object.entries(FIELDS)){ const el=document.getElementById(id); if(el&&d[key]) el.value=d[key]; }
+  CLAIMS.forEach((id,i)=>{ const el=document.getElementById(id); if(el&&d[id]) el.value=d[id]; if(d["verdict"+(i+1)]) setVerdict(id, d["verdict"+(i+1)]); });
+}
+document.addEventListener('input', e=>{ if(e.target.matches('textarea,input')) saveLocal(); });
+function clearAll(ev){ ev.preventDefault(); if(!confirm('Clear all answers on this device?')) return; try{localStorage.removeItem('ddx_lab');}catch(e){} location.reload(); }
+
+/* ---- Download a copy ---- */
+function downloadWorksheet(){
+  const d=collectData();
+  const L=[];
+  L.push("EduMed UVa — Clinical Reasoning Lab worksheet");
+  L.push("Pair: "+(d.pair||"(unnamed)"));
+  L.push("Saved: "+new Date().toLocaleString());
+  L.push("".padEnd(52,"="));
+  L.push("\nSTEP 1 — YOUR REASONING, BEFORE THE MACHINE");
+  L.push("Problem representation:\n"+(d.pr||"—"));
+  L.push("\nYour differential:\n"+(d.ddx||"—"));
+  L.push("\nNot explained by top diagnosis:\n"+(d.unexplained||"—"));
+  L.push("\nSTEP 2 — ADVERSARIAL PROMPT");
+  L.push("What the model added:\n"+(d.ai_added||"—"));
+  L.push("\nStrongest argument against your top diagnosis:\n"+(d.ai_attack||"—"));
+  L.push("\nSTEP 3 — STAGED CASE");
+  L.push("What it dropped (and whether it admitted it):\n"+(d.dropped||"—"));
+  L.push("\nSTEP 4 — VERIFICATION");
+  const vmap={ok:"CHECKS OUT",vague:"VAGUE/UNSUPPORTED",bad:"WRONG/INVENTED","":"(no verdict)"};
+  [1,2,3].forEach(i=>{ L.push("Claim "+i+": "+(d["claim"+i]||"—")+"  →  ["+vmap[d["verdict"+i]]+"]"); });
+  L.push("\nSTEP 5 — DECISION");
+  L.push("Final diagnosis + confirming test:\n"+(d.final_dx||"—"));
+  L.push("\nWhere AI helped:\n"+(d.ai_better||"—"));
+  L.push("\nWhere AI would have misled you:\n"+(d.ai_worse||"—"));
+  L.push("\nWrote own differential first?:\n"+(d.wrote_first||"—"));
+  L.push("\nBONUS — English vs Chinese:\n"+(d.bonus_en_cn||"—"));
+  const blob=new Blob([L.join("\n")],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download="DDx_lab_"+((d.pair||"pair").replace(/[^a-z0-9]+/gi,"_"))+".txt";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---- Submit to Google Sheet ---- */
+function state(cls,msg){ const s=document.getElementById('submitState'); s.className='submit-state '+cls; s.textContent=msg; }
+async function submitToSheet(){
+  const d=collectData();
+  if(!d.pair){ state('err',"Add your pair name at the top first."); document.getElementById('pair').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  if(!SCRIPT_URL){ state('info',"Offline mode: no class sheet is configured, so your copy has been downloaded instead."); downloadWorksheet(); return; }
+  const btn=document.getElementById('submitBtn'); btn.disabled=true; state('info',"Sending…");
+  try{
+    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});
+    state('ok',"Submitted ✓  Thank you — your worksheet is in the class sheet.");
+    btn.textContent="Submitted ✓";
+  }catch(e){
+    state('err',"Could not reach the sheet. Your copy has been downloaded — hand it to the teacher.");
+    downloadWorksheet(); btn.disabled=false;
+  }
+}
+
+/* ---- Inject the CASE config into the page ---- */
+function renderCase(){
+  const set=(id,html)=>{ const el=document.getElementById(id); if(el) el.innerHTML=html; };
+  set('s1tag',CASE.stage1.tag); set('s1body',CASE.stage1.html);
+  set('s2tag',CASE.stage2.tag); set('s2body',CASE.stage2.html);
+  set('s3tag',CASE.stage3.tag); set('s3body',CASE.stage3.html);
+  set('lock2Label',CASE.lock2Label); set('lock3Label',CASE.lock3Label);
+  set('hintTimeline',CASE.hintTimeline); set('verifyHint',CASE.verifyHint);
+  if(CASE.heroSub) set('heroSub',CASE.heroSub);
+  const pr=document.getElementById('w-pr'); if(pr && CASE.prPlaceholder) pr.setAttribute('placeholder',CASE.prPlaceholder);
+}
+
+renderCase();
+restoreLocal();
+</script>
+</body>
+</html>
